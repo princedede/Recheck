@@ -1,0 +1,185 @@
+.theme-toggle {
+  display: inline-grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #d8d1d9;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: #f2eff2;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f5eff6;
+  --purple: #d48ac8;
+  --violet: #d48ac8;
+  --paper: #17131a;
+  --muted: #b6acba;
+  --line: #403645;
+}
+
+:root[data-theme="dark"] .nav-links {
+  color: #d0c5d2;
+}
+
+:root[data-theme="dark"] .nav-cta,
+:root[data-theme="dark"] .theme-toggle {
+  border-color: #5a4e60;
+}
+
+:root[data-theme="dark"] .theme-toggle:hover {
+  background: #302735;
+}
+
+:root[data-theme="dark"] .button-primary,
+:root[data-theme="dark"] .early-section {
+  background: #8a1685;
+}
+
+:root[data-theme="dark"] .brand-mark {
+  background: #8a1685;
+}
+
+:root[data-theme="dark"] .hero-lede,
+:root[data-theme="dark"] .section-lede {
+  color: #d0c5d2;
+}
+
+:root[data-theme="dark"] .hero-proof,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .feature-number,
+:root[data-theme="dark"] .feature-card p,
+:root[data-theme="dark"] .device-name p,
+:root[data-theme="dark"] .demo-device p,
+:root[data-theme="dark"] .check-item small,
+:root[data-theme="dark"] .checks-note {
+  color: #b6acba;
+}
+
+:root[data-theme="dark"] .nav-cta,
+:root[data-theme="dark"] .text-link {
+  color: #f5eff6;
+}
+
+:root[data-theme="dark"] .text-link {
+  border-color: #5a4e60;
+}
+
+:root[data-theme="dark"] .orbit {
+  border-color: #3d3342;
+}
+
+:root[data-theme="dark"] .phone-card,
+:root[data-theme="dark"] .floating-label,
+:root[data-theme="dark"] .passport-demo,
+:root[data-theme="dark"] .checks-panel,
+:root[data-theme="dark"] .waitlist-form {
+  border-color: #44384a;
+  background: #211a25;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .phone-image,
+:root[data-theme="dark"] .ticker,
+:root[data-theme="dark"] .feature-card:not(.feature-dark),
+:root[data-theme="dark"] .demo-status {
+  border-color: #44384a;
+  background: #29222e;
+}
+
+:root[data-theme="dark"] .ticker {
+  border-top-color: #403645;
+  border-bottom-color: #403645;
+}
+
+:root[data-theme="dark"] .phone-top,
+:root[data-theme="dark"] .passport-footer,
+:root[data-theme="dark"] .demo-head,
+:root[data-theme="dark"] .demo-bottom,
+:root[data-theme="dark"] .device-name small,
+:root[data-theme="dark"] .demo-label,
+:root[data-theme="dark"] .status-row,
+:root[data-theme="dark"] .checks-heading {
+  color: #b6acba;
+}
+
+:root[data-theme="dark"] .phone-divider,
+:root[data-theme="dark"] .passport-footer,
+:root[data-theme="dark"] .demo-head,
+:root[data-theme="dark"] .demo-bottom,
+:root[data-theme="dark"] .checks-heading {
+  border-color: #44384a;
+}
+
+:root[data-theme="dark"] .status-row strong,
+:root[data-theme="dark"] .demo-status strong,
+:root[data-theme="dark"] .check-state {
+  color: #b9dc99;
+}
+
+:root[data-theme="dark"] .check-state.partial {
+  color: #f0ca82;
+}
+
+:root[data-theme="dark"] .demo-id {
+  background: #39283d;
+  color: #edb8e4;
+}
+
+:root[data-theme="dark"] .icon-purple {
+  background: #39283d;
+  color: #edb8e4;
+}
+
+:root[data-theme="dark"] .live-dot,
+:root[data-theme="dark"] .timeline-tag {
+  color: #b9dc99;
+}
+
+:root[data-theme="dark"] .demo-stamp {
+  border-color: #789865;
+  background: #263621;
+  color: #b9dc99;
+}
+
+:root[data-theme="dark"] .check-item {
+  border-bottom-color: #39313f;
+}
+
+:root[data-theme="dark"] .check-icon,
+:root[data-theme="dark"] .mini-check {
+  background: #30432a;
+  color: #c4e7a9;
+}
+
+:root[data-theme="dark"] .chain-icon {
+  background: #39283d;
+  color: #edb8e4;
+}
+
+:root[data-theme="dark"] .trust-chips span {
+  border-color: #514457;
+}
+
+:root[data-theme="dark"] .waitlist-form input {
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .waitlist-form input::placeholder {
+  color: #a99daf;
+}

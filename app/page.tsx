@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const checks = [
   ["Display & touch", "Screen, pixels and touch response"],
@@ -13,8 +13,24 @@ const checks = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("recheck-theme");
+    const prefersDark = savedTheme === "dark";
+    document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+    setDarkMode(prefersDark);
+  }, []);
+
+  function toggleTheme() {
+    const nextTheme = darkMode ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    window.localStorage.setItem("recheck-theme", nextTheme);
+    setDarkMode(nextTheme === "dark");
+  }
+
   function join(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (email.trim()) setSubmitted(true);
@@ -28,6 +44,16 @@ export default function Home() {
         <nav className={menuOpen ? "nav-links open" : "nav-links"}>
           <a href="#how">How it works</a><a href="#passport">Device passport</a><a href="#partners">For partners</a><a href="#trust">Trust & privacy</a>
         </nav>
+        <button
+          className="theme-toggle"
+          type="button"
+          onClick={toggleTheme}
+          aria-label={darkMode ? "Switch to day mode" : "Switch to night mode"}
+          aria-pressed={darkMode}
+          title={darkMode ? "Switch to day mode" : "Switch to night mode"}
+        >
+          <span aria-hidden="true">{darkMode ? "☀" : "☾"}</span>
+        </button>
         <a className="nav-cta" href="#early-access">Get early access <span>↗</span></a>
       </header>
 
