@@ -1,0 +1,38 @@
+name: ReCheck CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web:
+    name: Next.js Typecheck, Unit Tests & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/recheck"
+
+  soroban:
+    name: Soroban Smart Contract Tests & WASM Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - run: cargo test
+        working-directory: contracts/recheck-registry
+      - run: cargo build --target wasm32v1-none --release
+        working-directory: contracts/recheck-registry

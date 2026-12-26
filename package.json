@@ -4,17 +4,33 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "outbox:run": "tsx --env-file=.env scripts/process-outbox.ts"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "jose": "^6.3.1",
     "next": "15.5.9",
+    "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
     "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "react-dom": "19.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
-    "typescript": "^5.8.0"
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,491 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  RETAILER
+  TECHNICIAN
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrganizationType {
+  RETAILER
+  SERVICE_CENTER
+  INDEPENDENT_LAB
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REVOKED
+}
+
+enum MembershipRole {
+  OWNER
+  STAFF
+  TECHNICIAN
+}
+
+enum IssuerType {
+  TECHNICIAN
+  RETAILER
+}
+
+enum IssuerStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum ProvenanceLabel {
+  SELLER_DECLARED
+  INDEPENDENT_INSPECTION
+  RETAILER_CERTIFIED
+  SYSTEM_ADMIN
+}
+
+enum RecordState {
+  VERIFIED
+  DECLARED
+  PARTIALLY_VERIFIED
+  UNVERIFIED
+  DISPUTED
+  REVOKED
+}
+
+enum IdentifierType {
+  IMEI
+  IMEI2
+  SERIAL
+}
+
+enum DeviceEventType {
+  REGISTERED
+  INSPECTED
+  REPAIR_LOGGED
+  TRANSFER_INITIATED
+  TRANSFER_ACCEPTED
+  DISPUTE_OPENED
+  DISPUTE_RESOLVED
+  CORRECTION_APPENDED
+  RECORD_REVOKED
+}
+
+enum InspectionOutcome {
+  VERIFIED
+  PARTIALLY_VERIFIED
+  ISSUES_FOUND
+}
+
+enum CheckItemResult {
+  PASS
+  ISSUE_FOUND
+  NOT_TESTED
+  NOT_APPLICABLE
+}
+
+enum TransferType {
+  SALE
+  TRADE_IN
+  CONSIGNMENT
+  GIFT
+}
+
+enum TransferStatus {
+  PENDING_ACCEPTANCE
+  COMPLETED
+  CANCELLED
+}
+
+enum DisputeReason {
+  CONDITION_MISMATCH
+  UNDISCLOSED_REPAIR
+  IDENTIFIER_CONCERN
+  ISSUER_MISCONDUCT
+  OTHER
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ChainAnchorStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  FAILED
+}
+
+enum AuditOutcome {
+  SUCCESS
+  DENIED
+  FAILURE
+}
+
+model WaitlistEntry {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  role         String   @default("buyer")
+  city         String?
+  consentGiven Boolean  @default(true)
+  consentAt    DateTime @default(now())
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         UserRole      @default(BUYER)
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  memberships      Membership[]
+  issuers          Issuer[]        @relation("IssuerUser")
+  approvedIssuers  Issuer[]        @relation("IssuerApprover")
+  ownedDevices     Device[]
+  deviceEvents     DeviceEvent[]
+  uploadedEvidence EvidenceObject[]
+  transfersFrom    TransferRecord[] @relation("TransferFrom")
+  transfersTo      TransferRecord[] @relation("TransferTo")
+  disputesRaised   Dispute[]        @relation("DisputeReporter")
+  disputesResolved Dispute[]        @relation("DisputeResolver")
+  auditLogs        AuditLog[]
+}
+
+model Organization {
+  id                 String           @id @default(cuid())
+  name               String
+  type               OrganizationType
+  registrationNumber String?
+  city               String
+  state              String
+  status             ApprovalStatus   @default(PENDING)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  memberships Membership[]
+  issuers     Issuer[]
+  devices     Device[]
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  userId         String
+  organizationId String
+  role           MembershipRole @default(STAFF)
+  active         Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+}
+
+model Issuer {
+  id                  String       @id @default(cuid())
+  issuerCode          String       @unique
+  userId              String
+  organizationId      String?
+  issuerType          IssuerType
+  displayName         String
+  publicKeyHex        String
+  encryptedPrivateKey String
+  keyVersion          Int          @default(1)
+  status              IssuerStatus @default(PENDING)
+  approvedById        String?
+  approvedAt          DateTime?
+  revokedAt           DateTime?
+  revocationReason    String?
+  onChainTxHash       String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  user         User           @relation("IssuerUser", fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  approvedBy   User?          @relation("IssuerApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  events       DeviceEvent[]
+  inspections  Inspection[]
+  repairs      RepairRecord[]
+
+  @@index([status])
+  @@index([userId])
+}
+
+model Device {
+  id                String          @id @default(cuid())
+  recheckId         String          @unique
+  make              String
+  model             String
+  variant           String?
+  storageGb         Int?
+  color             String?
+  releaseYear       Int?
+  declaredCondition String
+  declaredNotes     String?
+  provenanceLabel   ProvenanceLabel @default(SELLER_DECLARED)
+  recordState       RecordState     @default(DECLARED)
+  ownerUserId       String
+  organizationId    String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  owner        User               @relation(fields: [ownerUserId], references: [id])
+  organization Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  identifiers  DeviceIdentifier[]
+  events       DeviceEvent[]
+  inspections  Inspection[]
+  evidence     EvidenceObject[]
+  repairs      RepairRecord[]
+  transfers    TransferRecord[]
+  disputes     Dispute[]
+  chainAnchors ChainAnchor[]
+
+  @@index([ownerUserId])
+  @@index([recordState])
+  @@index([createdAt])
+}
+
+model DeviceIdentifier {
+  id              String         @id @default(cuid())
+  deviceId        String
+  identifierType  IdentifierType
+  encryptedValue  String
+  hmacFingerprint String
+  lastFourHint    String
+  createdAt       DateTime       @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([identifierType, hmacFingerprint])
+  @@index([deviceId])
+}
+
+model DeviceEvent {
+  id                  String          @id @default(cuid())
+  deviceId            String
+  sequenceNumber      Int
+  eventType           DeviceEventType
+  provenanceLabel     ProvenanceLabel
+  actorUserId         String?
+  issuerId            String?
+  prevEventId         String?
+  prevEventDigest     String
+  canonicalPayload    Json
+  payloadDigest       String
+  signatureHex        String?
+  signatureKeyVersion Int?
+  createdAt           DateTime        @default(now())
+
+  device      Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  actor       User?           @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  issuer      Issuer?         @relation(fields: [issuerId], references: [id], onDelete: SetNull)
+  inspection  Inspection?
+  repair      RepairRecord?
+  transfer    TransferRecord?
+  chainAnchor ChainAnchor?
+  disputes    Dispute[]
+
+  @@unique([deviceId, sequenceNumber])
+  @@index([deviceId, createdAt])
+  @@index([payloadDigest])
+}
+
+model Inspection {
+  id                 String            @id @default(cuid())
+  deviceId           String
+  eventId            String            @unique
+  issuerId           String
+  checklistVersion   String            @default("v1.0")
+  overallOutcome     InspectionOutcome
+  summaryNotes       String
+  limitations        String
+  reportDigest       String
+  signatureHex       String
+  issuerPublicKeyHex String
+  inspectedAt        DateTime          @default(now())
+  revokedAt          DateTime?
+  revocationReason   String?
+
+  device   Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  event    DeviceEvent      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  issuer   Issuer           @relation(fields: [issuerId], references: [id])
+  items    InspectionItem[]
+  evidence EvidenceObject[]
+
+  @@index([deviceId, inspectedAt])
+  @@index([issuerId])
+}
+
+model InspectionItem {
+  id           String          @id @default(cuid())
+  inspectionId String
+  categoryKey  String
+  label        String
+  description  String
+  result       CheckItemResult
+  notes        String?
+  evidenceIds  String[]        @default([])
+
+  inspection Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  @@index([inspectionId])
+}
+
+model EvidenceObject {
+  id             String    @id @default(cuid())
+  deviceId       String
+  inspectionId   String?
+  repairId       String?
+  uploaderId     String
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  sha256Digest   String
+  storageKey     String    @unique
+  caption        String?
+  retentionUntil DateTime?
+  createdAt      DateTime  @default(now())
+
+  device     Device        @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  inspection Inspection?   @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
+  repair     RepairRecord? @relation(fields: [repairId], references: [id], onDelete: SetNull)
+  uploader   User          @relation(fields: [uploaderId], references: [id])
+
+  @@index([deviceId])
+  @@index([inspectionId])
+}
+
+model RepairRecord {
+  id                  String   @id @default(cuid())
+  deviceId            String
+  eventId             String   @unique
+  issuerId            String?
+  serviceProviderName String
+  workSummary         String
+  partsReplaced       String?
+  warrantyDays        Int?
+  repairedAt          DateTime @default(now())
+  createdAt           DateTime @default(now())
+
+  device   Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  event    DeviceEvent      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  issuer   Issuer?          @relation(fields: [issuerId], references: [id], onDelete: SetNull)
+  evidence EvidenceObject[]
+
+  @@index([deviceId, repairedAt])
+}
+
+model TransferRecord {
+  id                String         @id @default(cuid())
+  deviceId          String
+  eventId           String?        @unique
+  fromUserId        String
+  toEmail           String
+  toUserId          String?
+  transferType      TransferType   @default(SALE)
+  sellerAttestation String
+  buyerAttestation  String?
+  status            TransferStatus @default(PENDING_ACCEPTANCE)
+  completedAt       DateTime?
+  createdAt         DateTime       @default(now())
+
+  device   Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  event    DeviceEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  fromUser User         @relation("TransferFrom", fields: [fromUserId], references: [id])
+  toUser   User?        @relation("TransferTo", fields: [toUserId], references: [id], onDelete: SetNull)
+
+  @@index([deviceId])
+  @@index([toEmail, status])
+}
+
+model Dispute {
+  id              String        @id @default(cuid())
+  deviceId        String
+  targetEventId   String?
+  raisedByUserId  String?
+  reporterEmail   String
+  reasonCategory  DisputeReason
+  description     String
+  status          DisputeStatus @default(OPEN)
+  resolutionNotes String?
+  resolvedById    String?
+  resolvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  device      Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  targetEvent DeviceEvent? @relation(fields: [targetEventId], references: [id], onDelete: SetNull)
+  raisedBy    User?        @relation("DisputeReporter", fields: [raisedByUserId], references: [id], onDelete: SetNull)
+  resolvedBy  User?        @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([deviceId, status])
+  @@index([status, createdAt])
+}
+
+model ChainAnchor {
+  id             String            @id @default(cuid())
+  deviceEventId  String            @unique
+  deviceId       String
+  eventDigest    String
+  prevDigest     String
+  network        String            @default("stellar-testnet")
+  contractId     String?
+  txHash         String?
+  ledgerSequence Int?
+  status         ChainAnchorStatus @default(PENDING)
+  attempts       Int               @default(0)
+  lastError      String?
+  anchoredAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  deviceEvent DeviceEvent @relation(fields: [deviceEventId], references: [id], onDelete: Cascade)
+  device      Device      @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([deviceId])
+}
+
+model AuditLog {
+  id          String       @id @default(cuid())
+  actorUserId String?
+  action      String
+  targetType  String
+  targetId    String
+  outcome     AuditOutcome @default(SUCCESS)
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime     @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@index([actorUserId])
+}
