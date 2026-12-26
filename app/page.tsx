@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -159,19 +160,20 @@ export default function Home() {
               <span className="live-dot">● LIVE PASSPORT</span>
             </div>
             <div className="phone-image">
-              <div className="phone-back">
-                <div className="camera camera-a"></div>
-                <div className="camera camera-b"></div>
-                <div className="camera camera-c"></div>
-                <div className="flash"></div>
-                <div className="phone-logo">◉</div>
-              </div>
+              <Image
+                src="/iphone-13-pro.jpg"
+                alt="Front and rear of a Sierra Blue iPhone 13 Pro"
+                width={612}
+                height={448}
+                className="phone-product-photo"
+                priority
+              />
             </div>
             <div className="device-name">
               <div>
                 <small>REGISTERED DEVICE</small>
                 <h3>iPhone 13 Pro</h3>
-                <p>Graphite · 256 GB</p>
+                <p>Sierra Blue · 256 GB</p>
               </div>
               <span className="verified-pill">
                 <b>✓</b> Recorded
@@ -329,14 +331,18 @@ export default function Home() {
             </div>
             <div className="demo-device">
               <div className="demo-phone">
-                <div className="demo-cam"></div>
-                <div className="demo-cam second"></div>
-                <div className="demo-lens"></div>
+                <Image
+                  src="/iphone-13-pro.jpg"
+                  alt="Rear of the Sierra Blue iPhone 13 Pro"
+                  width={612}
+                  height={448}
+                  className="demo-phone-photo"
+                />
               </div>
               <div>
                 <span className="demo-label">DEVICE</span>
                 <h3>iPhone 13 Pro</h3>
-                <p>Graphite · 256 GB</p>
+                <p>Sierra Blue · 256 GB</p>
                 <span className="demo-id">RC-8F2K-19QX</span>
               </div>
             </div>

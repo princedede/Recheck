@@ -186,7 +186,7 @@ async function main() {
           model: "iPhone 13 Pro",
           variant: "Global Unlocked (A2638)",
           storageGb: 256,
-          color: "Graphite",
+          color: "Sierra Blue",
           releaseYear: 2021,
           declaredCondition: "UK Used · Grade A (minor bezel scuffs)",
           declaredNotes:

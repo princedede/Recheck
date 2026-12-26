@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 const SAMPLE_PASSPORTS = [
   {
     id: "RC-8F2K-19QX",
-    title: "Apple iPhone 13 Pro · 256 GB Graphite",
+    title: "Apple iPhone 13 Pro · 256 GB Sierra Blue",
     note: "Retailer certified + battery repair + independent technician inspection",
   },
   {

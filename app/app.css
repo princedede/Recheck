@@ -577,6 +577,39 @@
   color: #ffffff;
 }
 
+.phone-product-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 5px;
+}
+
+.phone-image {
+  height: 190px;
+  min-height: 0;
+}
+
+.demo-phone {
+  overflow: hidden;
+}
+
+.demo-phone-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% center;
+}
+
+@media (max-width: 600px) {
+  .phone-image {
+    height: 175px;
+  }
+}
+
 @media (max-width: 900px) {
   .rc-passport-layout,
   .rc-grid-2,
