@@ -3,7 +3,13 @@
 **Every device has a story. Make yours verifiable.**  
 *Verify before you buy.*
 
-ReCheck is a consumer protection and device history platform designed to make the second-hand smartphone market more transparent. It brings seller declarations, Ed25519-signed independent technician inspections, repair records, attested control transfers, disputes, and Stellar/Soroban cryptographic commitments into one privacy-preserving **Device Passport**.
+## Real World Utility / Verifiable Data Infrastructure
+
+### Consumer Protection & Device Provenance Infrastructure
+
+ReCheck is a Stellar-based device verification and provenance platform that gives used smartphones a verifiable digital history. Through independent inspections, cryptographic record commitments and Soroban smart contracts, ReCheck helps buyers verify a device's inspection history, repairs and ownership/control records before making a purchase.
+
+**Built on Stellar and Soroban.** The platform brings seller declarations, Ed25519-signed independent technician inspections, repair records, attested control transfers, disputes, and cryptographic commitments into one privacy-preserving **Device Passport**.
 
 The initial market focus is used smartphones in Nigeria.
 

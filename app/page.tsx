@@ -93,7 +93,7 @@ export default function Home() {
       <section className="hero wrap">
         <div className="hero-copy">
           <div className="eyebrow">
-            <span className="eyebrow-line" /> THE STORY BEHIND EVERY DEVICE
+            <span className="eyebrow-line" /> REAL WORLD UTILITY / VERIFIABLE DATA INFRASTRUCTURE
           </div>
           <h1>
             Buying used
@@ -103,9 +103,11 @@ export default function Home() {
             <span>a leap of faith.</span>
           </h1>
           <p className="hero-lede">
-            Every device has a story. ReCheck helps make that story easier to see,
-            with independent inspections and a verifiable record of a device’s
-            journey.
+            <strong>Consumer Protection &amp; Device Provenance Infrastructure.</strong>{" "}
+            ReCheck is a Stellar-based device verification and provenance platform
+            that gives used smartphones a verifiable digital history through
+            independent inspections, cryptographic record commitments and Soroban
+            smart contracts.
           </p>
 
           <form className="hero-lookup" onSubmit={handleLookup}>
